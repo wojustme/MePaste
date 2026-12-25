@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MePaste",
+  "version": "0.0.9",
+  "identifier": "com.xurenhe.MePaste",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "history",
+        "title": "MePaste",
+        "url": "index.html#history",
+        "width": 1120,
+        "height": 374,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false,
+        "focus": true,
+        "dragDropEnabled": false
+      },
+      {
+        "label": "settings",
+        "title": "MePaste 设置",
+        "url": "index.html#settings",
+        "width": 640,
+        "height": 580,
+        "minWidth": 580,
+        "minHeight": 500,
+        "resizable": true,
+        "decorations": true,
+        "visible": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "publisher": "MePaste",
+    "copyright": "Copyright © MePaste",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
+  }
+}

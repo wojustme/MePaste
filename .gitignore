@@ -3,10 +3,24 @@
 .AppleDouble
 .LSOverride
 
+# Windows
+Thumbs.db
+Desktop.ini
+
 # Swift Package Manager
 .build/
 .swiftpm/
 Package.resolved
+
+# Windows Tauri / Rust / Node
+windows/node_modules/
+windows/dist/
+windows/.vite/
+windows/coverage/
+windows/target/
+windows/crates/mepaste-core/target/
+windows/src-tauri/target/
+windows/src-tauri/gen/schemas/
 
 # Xcode
 DerivedData/
@@ -22,6 +36,8 @@ dist/
 *.app
 *.dmg
 *.pkg
+*.exe
+*.msi
 *.dSYM/
 *.xcarchive
 

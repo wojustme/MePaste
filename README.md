@@ -1,28 +1,52 @@
 # MePaste
 
-一个原生 macOS 剪贴板历史工具，使用 `Shift + Command + V` 快速查看并恢复历史内容。
+一个轻量的跨平台剪贴板历史工具，支持 **macOS** 与 **Windows**，使用 `Shift + Command + V`（macOS）或 `Ctrl + Shift + V`（Windows）快速查看并恢复历史内容。
 
-支持 macOS 13 及以上系统，以及 Apple Silicon 与 Intel Mac。
+- **macOS**：原生 Swift / SwiftUI 应用，支持 macOS 13 及以上系统（Apple Silicon 与 Intel Universal 2）。
+- **Windows**：基于 Rust + Tauri v2 + WebView2 的单文件便携版 `.exe`，支持 Windows 10 / 11（x64，利用系统内置 WebView2，无需安装、无额外 DLL）。
 
 ## 功能
 
-- 监听并保存文本、图片、富文本、文件 URL 等剪贴板格式
-- 使用 `⇧⌘V` 在任意应用中打开历史面板
-- 在历史面板中搜索文本、文件名和剪贴板类型
-- 横向滚动、左右方向键切换，点击或按 Return 使用记录；授权后直接粘贴到原应用，未授权时仍可复制
-- 使用 `⇧Return` 粘贴纯文本，或通过 `⌘1…⌘9` 快速使用当前列表的前九条记录
+- 监听并保存文本、图片、富文本（RTF）、HTML、文件列表等剪贴板格式
+- 使用 `⇧⌘V`（macOS）或 `Ctrl+Shift+V`（Windows）在任意应用中打开历史面板
+- 在历史面板中搜索文本、文件名和剪贴板类型，并支持按类型筛选
+- 横向滚动、左右方向键切换，点击或按 `Return` / `Enter` 使用记录；开启后可直接粘贴到原应用，否则复制到剪贴板
+- 使用 `⇧Return`（macOS）或 `Shift+Enter`（Windows）粘贴纯文本，或通过 `⌘1…⌘9` / `Ctrl+1…Ctrl+9` 快速使用当前列表的前九条记录
 - 收藏常用内容并永久保留，在“全部历史”和“收藏”之间切换并搜索
 - 普通历史按最长保留天数和最大记录数自动清理，收藏不占普通历史额度
-- 按应用排除采集、通过菜单栏或设置暂停记录，并自动忽略带有敏感/临时/自动生成标记的内容
-- 菜单栏常驻，可进入设置或退出
-- 支持登录时自动启动
+- 按应用排除采集、通过菜单栏 / 系统托盘或设置暂停记录，并自动忽略带有敏感/临时/自动生成标记的内容
+- macOS 菜单栏 / Windows 系统托盘常驻，可直接查看版本号、记录数和收藏数，切换开机启动、暂停/恢复记录、进入设置或退出
+- 支持开机/登录时自动启动（macOS Launch at Login；Windows 注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`）
 - 可在设置中录制并持久化全局快捷键
-- 状态栏菜单可直接查看版本号、记录数和收藏数，切换开机启动、暂停/恢复记录及进入设置
-- 历史面板自动适配当前显示器宽度并紧贴屏幕底边
+- 历史面板自动适配当前显示器工作区宽度并紧贴屏幕底边
 - 独立设置窗口分为通用、快捷键、历史与收藏、隐私四个页签
-- 打包为同时支持 Apple Silicon 和 Intel 的 Universal 2 应用
+- 提供 macOS Universal 2 `.dmg` 与 Windows x64 单文件便携版 `.exe`
+
+## 下载与安装
+
+### macOS
+
+可通过 [GitHub Releases](https://github.com/wojustme/MePaste/releases) 下载 `MePaste-vX.Y.Z.dmg`，或通过 Homebrew Cask 安装：
+
+```bash
+brew install --cask wojustme/tap/mepaste
+```
+
+### Windows（便携版 `.exe`）
+
+从 [GitHub Releases](https://github.com/wojustme/MePaste/releases) 下载 `MePaste-vX.Y.Z-win-x64.exe`（可对照同名 `.sha256` 文件校验完整性）：
+
+```powershell
+Get-FileHash .\MePaste-vX.Y.Z-win-x64.exe -Algorithm SHA256
+```
+
+- 真正的单文件便携版：下载后双击即可运行，无需安装器，也不需要附带外部 DLL（使用 Windows 10/11 内置 WebView2 运行时）。
+- 如需开启“开机自启动”，建议先将 `MePaste.exe` 放到固定目录（例如 `C:\Users\<用户名>\Tools\MePaste\MePaste.exe`），再在“设置 → 通用”中开启。
+- 支持单实例保护：重复启动不会产生多个托盘图标。
 
 ## 开发运行
+
+### macOS
 
 ```bash
 swift run MePaste
@@ -38,24 +62,53 @@ swift test
 测试使用独立的临时目录、偏好设置和剪贴板，不会修改现有历史或系统剪贴板。
 覆盖搜索取消、键盘选择、容量清理、富文本/多条目恢复、旧数据格式兼容、图片缩略图缓存、收藏保留与持久化、纯文本转换、隐私边界、数字快捷键及直接粘贴的安全降级。直接粘贴测试使用注入的权限、焦点和按键发送器，不会申请系统权限或向其他应用发送按键。
 
-历史搜索在后台执行，并对连续输入进行短暂防抖。卡片只渲染有限长度的文本预览和按需生成的缩略图；复制和搜索仍使用完整内容。关闭历史面板后会释放其视图，不在后台持续刷新隐藏卡片。
+### Windows
+
+需要 Rust（`x86_64-pc-windows-msvc` stable 工具链）与 Node.js（20/22 LTS）：
+
+```powershell
+# 1. 运行 Rust 核心逻辑与 Tauri 壳测试
+cargo test --manifest-path windows/crates/mepaste-core/Cargo.toml
+cargo test --manifest-path windows/src-tauri/Cargo.toml
+
+# 2. 安装前端依赖、运行前端单测并构建静态资源（输出至 windows/dist）
+cd windows
+npm ci
+npm test
+npm run build
+
+# 3. 构建单文件便携版 MePaste.exe（输出至 windows/src-tauri/target/release/MePaste.exe）
+cd src-tauri
+cargo build --release --features custom-protocol
+```
+
+或者直接运行一键校验与打包脚本（会在 `build/release/` 生成便携版 `.exe` 与 `.sha256`）：
+
+```powershell
+.\windows\scripts\build-windows-release.ps1
+```
+
+> 历史搜索在后台执行，并对连续输入进行短暂防抖。卡片只渲染有限长度的文本预览和按需生成的缩略图；复制和搜索仍使用完整内容。关闭历史面板后会释放其视图/缩略图状态，不在后台持续刷新隐藏卡片。
 
 ## 日常使用
 
 ### 直接粘贴与纯文本
 
-在“设置 → 通用”开启“选中记录后直接粘贴到原应用”，并按需授权辅助功能。未授权、关闭此选项或原应用无法恢复焦点时，内容仍会复制到剪贴板，可以自行按 `⌘V` 粘贴。权限只在点击授权按钮时申请，不会在启动或复制时弹出提示。建议先将打包的 `MePaste.app` 移至 `/Applications` 再授权。
+在“设置 → 通用”开启“选中记录后直接粘贴到原应用”：
+- **macOS**：按需授权辅助功能。未授权、关闭此选项或原应用无法恢复焦点时，内容仍会复制到剪贴板，可以自行按 `⌘V` 粘贴。权限只在点击授权按钮时申请，不会在启动或复制时弹出提示。建议先将打包的 `MePaste.app` 移至 `/Applications` 再授权。
+- **Windows**：无需单独申请辅助功能权限；使用 Win32 恢复原前台窗口焦点后通过 `SendInput` 发送 `Ctrl+V`。如果禁用该选项或焦点无法恢复，内容仍会写入剪贴板供手动 `Ctrl+V` 粘贴。
 
-| 历史面板内操作 | 效果 |
-| --- | --- |
-| 点击卡片内容 / `Return` | 使用选中记录，保留原格式 |
-| `⇧Return` | 使用选中记录的纯文本版本 |
-| `⌘1…⌘9` | 使用当前列表前九条记录，对应卡片上的编号 |
-| `⇧⌘1…⇧⌘9` | 使用对应记录的纯文本版本 |
-| `←` / `→` | 切换当前记录 |
-| `Esc` | 先清除搜索，再关闭面板 |
+| 历史面板内操作 | macOS | Windows | 效果 |
+| --- | --- | --- | --- |
+| 打开历史面板（全局默认） | `⇧⌘V` | `Ctrl+Shift+V` | 在任意应用中唤出底部历史面板 |
+| 使用选中记录 | 点击卡片 / `Return` | 点击卡片 / `Enter` | 使用选中记录，保留原格式 |
+| 使用纯文本版本 | `⇧Return` | `Shift+Enter` | 使用选中记录的纯文本版本 |
+| 快速使用前九条 | `⌘1…⌘9` | `Ctrl+1…Ctrl+9` | 使用当前列表前九条记录，对应卡片上的编号 |
+| 快速纯文本前九条 | `⇧⌘1…⇧⌘9` | `Shift+Ctrl+1…Shift+Ctrl+9` | 使用对应记录的纯文本版本 |
+| 切换当前记录 | `←` / `→` | `←` / `→` | 切换选中卡片 |
+| 退出 / 清空搜索 | `Esc` | `Esc` | 先清除搜索/筛选，再关闭面板 |
 
-编号跟随搜索结果或收藏列表，而不是整个历史库。右键菜单也提供普通粘贴、纯文本和仅复制操作。纯文本操作不会改变已保存的原始记录；支持剪贴板中的文本表示和 RTF，多条文本按原顺序用换行连接。无法可靠转换的图片、混合文件条目或只有 HTML 而没有文本表示的内容会拒绝转换，保留原剪贴板，不会静默丢失条目或联网解析 HTML。
+编号跟随搜索结果或收藏列表，而不是整个历史库。右键菜单也提供普通粘贴、纯文本、仅复制、收藏/取消收藏和删除操作。纯文本操作不会改变已保存的原始记录；支持剪贴板中的文本表示和 RTF，多条文本按原顺序用换行连接。无法可靠转换的图片、混合文件条目或只有 HTML 而没有文本表示的内容会拒绝转换，保留原剪贴板，不会静默丢失条目或联网解析 HTML。
 
 直接粘贴等待原应用恢复焦点及快捷键修饰键释放。如果期间用户切换到其他应用、剪贴板被改写或重新打开历史面板，待执行的自动粘贴会取消。
 
@@ -67,21 +120,26 @@ swift test
 
 ### 隐私控制
 
-- 在“设置 → 隐私”选择不记录的应用。规则按采集时的前台应用判断，无法可靠区分浏览器内的扩展或网页；必要时排除整个浏览器。
-- 菜单栏和隐私设置均可暂停/恢复采集。暂停状态和排除名单会持久化；暂停不妨碍使用旧记录，恢复时不补录暂停期间的复制。
-- 带有 `ConcealedType`、`TransientType` 或 `AutoGeneratedType` 标记的整次复制都会被忽略，而不只是丢弃标记。未标记的密码或其他敏感内容不能保证自动识别。
+- 在“设置 → 隐私”选择不记录的应用（Windows 支持从当前运行应用选择或手动输入进程名 `.exe`）。规则按采集时的前台应用判断，无法可靠区分浏览器内的扩展或网页；必要时排除整个浏览器。
+- 菜单栏 / 系统托盘和隐私设置均可暂停/恢复采集。暂停状态和排除名单会持久化；暂停不妨碍使用旧记录，恢复时不补录暂停期间的复制。
+- 自动忽略带有敏感/临时/自动生成标记的整次复制，而不只是丢弃标记：
+  - macOS：`ConcealedType`、`TransientType`、`AutoGeneratedType`
+  - Windows：`ExcludeClipboardContentFromMonitorProcessing`、`CanIncludeInClipboardHistory`、`Clipboard Viewer Ignore` 以及 NSPasteboard 兼容标记
+  - 未标记的密码或其他敏感内容不能保证自动识别。
 - 新增排除规则不会自动删除旧历史，已保存的敏感记录需要手动删除。所有记录继续仅保存在本机。
 
 ## 版本号
 
-菜单底部（“退出 MePaste”上方）会显示当前构建的版本：
+macOS 菜单栏底部与 Windows 系统托盘菜单中会显示当前构建的版本：
 
-- **本地构建**：`dev-<短 commit ID>`，例如 `dev-a79edc7`。适用于 `swift build`、`swift run` 及本地打包的 APP/DMG；即使使用 `-c release` 或检出发布 tag，也仍是开发版。
-- **GitHub Release**：显示完整的发布 tag，例如 `v0.0.4`。打包时校验 tag 与 `CFBundleShortVersionString` 一致，再写入应用元数据；不匹配时构建失败。
+- **本地构建**：`dev-<短 commit ID>`，例如 `dev-a79edc7`。适用于本地 `swift build` / `swift run`、本地打包的 APP/DMG、以及本地或 PR 构建的 Windows `.exe`；即使使用 release 配置或检出发布 tag，也仍是开发版。
+- **GitHub Release**：显示完整的发布 tag，例如 `v0.0.8`。macOS 与 Windows 打包流程都会校验 tag 与 `Resources/Info.plist` 中的 `CFBundleShortVersionString` 一致，再写入应用元数据（macOS `MePasteReleaseVersion` / Windows `MEPASTE_RELEASE_VERSION` 与 PE 版本信息）；不匹配时构建失败。
 
-Commit ID 由 SwiftPM 构建插件嵌入，增量构建也会跟随 HEAD 更新。安装后的应用不需要 Git 或源码目录，也不会在打开菜单时执行 Git。没有 Git 元数据的源码归档会明确显示 `dev-unknown`。
+Commit ID 在编译时嵌入（macOS 通过 SwiftPM 构建插件，Windows 通过 `windows/src-tauri/build.rs`），增量构建也会跟随 HEAD 更新。安装或复制后的可执行文件不需要 Git 或源码目录，也不会在打开菜单时执行 Git。没有 Git 元数据的源码归档会明确显示 `dev-unknown`。
 
-## 打包应用
+## 打包与本地验收
+
+### 打包 macOS 应用
 
 ```bash
 ./scripts/build-app.sh
@@ -90,7 +148,7 @@ open build/MePaste.app
 
 打包产物同时包含 `arm64` 和 `x86_64` 架构。建议将 `MePaste.app` 移至 `/Applications` 后，再在设置中启用“登录时自动启动”。
 
-## 打包 DMG
+### 打包 macOS DMG
 
 ```bash
 ./scripts/build-dmg.sh
@@ -99,54 +157,62 @@ open build/MePaste.dmg
 
 DMG 中包含 `MePaste.app` 和 `/Applications` 快捷入口。每次打包都会先增量构建应用，避免复用旧版本或错误渠道的 APP。
 
-## Homebrew 安装与发布
+### 打包 Windows 便携版 `.exe`
 
-发布版将通过个人 Tap 分发。
+在 Windows 环境中运行：
 
-用户安装：
-
-```bash
-brew install --cask wojustme/tap/mepaste
+```powershell
+.\windows\scripts\build-windows-release.ps1
 ```
+
+脚本会读取 `Resources/Info.plist` 中的版本号，运行 Rust 单元测试与前端测试/构建，编译单文件便携版 `MePaste.exe`，校验 PE 版本信息，并在 `build/release/` 下输出 `MePaste-v<version>-win-x64.exe` 与 `MePaste-v<version>-win-x64.exe.sha256`（与 macOS `shasum -a 256` 同格式）。本地运行仍显示 `dev-<短 commit ID>`，只有 GitHub Release tag 工作流会写入正式版本号。
+
+## 发布与 Homebrew Tap
 
 维护者发布一个版本：
 
-1. 更新 `Resources/Info.plist` 中的 `CFBundleShortVersionString` 和 `CFBundleVersion`，例如 `0.0.2` 和 `2`。
-2. 在 `docs/releases/` 中新增对应 tag 的发布说明，例如 `docs/releases/v0.0.2.md`。
+1. 更新 `Resources/Info.plist` 中的 `CFBundleShortVersionString` 和 `CFBundleVersion`（macOS 与 Windows 共用此版本源），例如 `0.0.9` 和 `9`。
+2. 在 `docs/releases/` 中新增对应 tag 的发布说明，例如 `docs/releases/v0.0.9.md`。
 3. 创建并推送同名 Git tag：
 
    ```bash
-   git tag v0.0.2
-   git push origin v0.0.2
+   git tag -a v0.0.9 -m "MePaste v0.0.9"
+   git push origin v0.0.9
    ```
 
-   GitHub Actions 会构建 `MePaste-v0.0.2.dmg`、计算 SHA-256，并创建对应的 GitHub Release。
-4. 检出（首次创建即可）个人 Tap 仓库：
+   GitHub Actions（`.github/workflows/release.yml`）会并行构建 macOS 与 Windows 产物，并在同一个 GitHub Release 中发布以下附件：
+   - `MePaste-v0.0.9.dmg`
+   - `MePaste-v0.0.9.dmg.sha256`
+   - `MePaste-v0.0.9-win-x64.exe`
+   - `MePaste-v0.0.9-win-x64.exe.sha256`
+
+4. 检出（首次创建即可）个人 Homebrew Tap 仓库：
 
    ```bash
    git clone git@github.com:wojustme/homebrew-tap.git ../homebrew-tap
    ```
 
-5. 从 Release 工作流日志或 Release 附件 `MePaste-v0.0.2.dmg.sha256` 取得哈希值，并更新 cask：
+5. 从 Release 工作流日志或 Release 附件 `MePaste-v0.0.9.dmg.sha256` 取得哈希值，并更新 macOS cask：
 
    ```bash
    ./scripts/update-homebrew-cask.sh \
-     --version 0.0.2 \
-     --sha256 <MePaste-v0.0.2.dmg 的 SHA-256> \
+     --version 0.0.9 \
+     --sha256 <MePaste-v0.0.9.dmg 的 SHA-256> \
      --tap-dir ../homebrew-tap
 
    brew audit --cask --strict ../homebrew-tap/Casks/mepaste.rb
    git -C ../homebrew-tap add Casks/mepaste.rb
-   git -C ../homebrew-tap commit -m "mepaste 0.0.2"
+   git -C ../homebrew-tap commit -m "mepaste 0.0.9"
    git -C ../homebrew-tap push
    ```
 
-对于尚未推送 tag 的本地验收，可执行 `./scripts/prepare-release.sh`，使用 `Info.plist` 中的版本命名产物，文件和校验和将生成在 `build/release/`。也可以显式传入相同的版本号；不一致时会报错。本地生成的应用菜单仍显示 `dev-<短 commit ID>`，只有 GitHub tag 发布流程生成的应用显示正式版本。
+对于尚未推送 tag 的本地验收，macOS 可执行 `./scripts/prepare-release.sh`，Windows 可执行 `.\windows\scripts\build-windows-release.ps1`，产物与校验和将生成在 `build/release/`。也可显式传入版本号；与 `Info.plist` 不一致时会报错。
 
-## 许可证
+## 许可证与数据路径
 
 本项目采用 [MIT License](LICENSE)。
 
-应用图标源文件为 `Resources/AppIcon.png`，打包时会自动生成 macOS 多尺寸 `AppIcon.icns`。
-
-应用数据保存在 `~/Library/Application Support/MePaste/history.json`。
+- 应用图标源文件为 `Resources/AppIcon.png`，打包时 macOS 会自动生成多尺寸 `AppIcon.icns`，Windows 使用 `windows/src-tauri/icons/icon.ico`。
+- 应用数据保存在本机：
+  - **macOS**：`~/Library/Application Support/MePaste/history.json`
+  - **Windows**：`%APPDATA%\MePaste\history.json`
